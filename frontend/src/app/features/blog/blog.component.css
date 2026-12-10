@@ -1,0 +1,228 @@
+:host {
+  display: block;
+  --story-serif: 'Giftory Card Serif', Georgia, serif;
+}
+
+.blog {
+  max-width: 64rem;
+  margin-inline: auto;
+  color: var(--apple-ink);
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: clamp(1.25rem, 3vw, 2rem);
+  font-size: 0.8125rem;
+  color: #655151;
+}
+
+.breadcrumbs a:hover {
+  color: var(--regal-burgundy);
+  text-decoration: underline;
+}
+
+.story-hero {
+  --type-page-title: clamp(2.125rem, 3.9vw, 3.125rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4.5vw, 3.5rem);
+}
+
+.story-heading h1 {
+  max-width: 20ch;
+  font-family: var(--story-serif);
+  font-weight: 650;
+  color: var(--regal-burgundy);
+  text-wrap: balance;
+}
+
+.story-heading p {
+  margin-top: 1rem;
+  font-size: clamp(0.9375rem, 1.6vw, 1.0625rem);
+  color: #68534c;
+}
+
+.story-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  aspect-ratio: 3 / 2;
+  border-radius: 0.75rem;
+}
+
+.story-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 12.5rem) minmax(0, 42rem);
+  align-items: start;
+  column-gap: clamp(2rem, 5vw, 4.5rem);
+  margin-top: clamp(1.75rem, 4vw, 3rem);
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  border-top: 1px solid #e5d7cb;
+}
+
+.story-contents {
+  position: sticky;
+  top: 1.5rem;
+  padding-left: 1rem;
+  border-left: 2px solid #d9bbaa;
+  color: #68534c;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.story-contents p {
+  margin-bottom: 0.4rem;
+  color: var(--regal-burgundy);
+  font-weight: 700;
+}
+
+.story-contents button {
+  min-height: 2.25rem;
+  padding-block: 0.35rem;
+  text-align: left;
+}
+
+.story-contents button:hover {
+  color: var(--regal-burgundy);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.story-body {
+  color: #3c2d29;
+  font-size: clamp(1rem, 1.45vw, 1.0625rem);
+  line-height: 1.75;
+}
+
+.story-intro p:first-child {
+  color: var(--apple-ink);
+  font-size: 1.12em;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.story-body p + p {
+  margin-top: 1rem;
+}
+
+.story-body section {
+  margin-top: clamp(2.25rem, 5vw, 3.5rem);
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.story-body h2,
+.story-pullquote,
+.story-question {
+  font-family: var(--story-serif);
+  color: var(--regal-burgundy);
+}
+
+.story-body h2 {
+  margin-bottom: 0.9rem;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
+  scroll-margin-top: 1.5rem;
+}
+
+.story-body p.story-pullquote {
+  margin-top: 1.75rem;
+  padding: 0.8rem 1.25rem;
+  border-left: 2px solid #a36d52;
+  background: #f5ebe0;
+  font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+  line-height: 1.5;
+}
+
+.inline-action {
+  display: inline;
+  color: var(--regal-burgundy);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.inline-action:hover {
+  color: var(--burgundy-hover);
+  text-decoration-thickness: 2px;
+}
+
+.story-cta {
+  margin-top: clamp(2.25rem, 5vw, 3.5rem);
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border-radius: var(--radius-card);
+  background: #560017;
+  color: #fff5e6;
+}
+
+.story-question {
+  color: inherit;
+  font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+  line-height: 1.4;
+}
+
+.story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 1.25rem;
+}
+
+.story-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border: 1px solid #fff5e6;
+  border-radius: var(--radius-control);
+  font-family: var(--font-site);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.story-button-primary {
+  background: #fff5e6;
+  color: #560017;
+}
+
+.story-button-primary:hover {
+  background: #f1e1ce;
+}
+
+.story-button-secondary {
+  color: #fff5e6;
+}
+
+.story-button-secondary:hover {
+  background: #740e2a;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--regal-burgundy);
+  outline-offset: 3px;
+}
+
+.story-button:focus-visible {
+  outline-color: #fff5e6;
+}
+
+@media (max-width: 767px) {
+  .story-hero,
+  .story-layout {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.5rem;
+  }
+
+  .story-contents {
+    position: static;
+  }
+}

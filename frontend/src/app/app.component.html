@@ -25,14 +25,14 @@
           <ng-container *ngFor="let msg of announcements; let i = index">
             <div 
               *ngIf="currentAnnouncementIndex() === i"
-              class="flex items-center gap-2 animate-fade-in-up font-medium text-center"
+              class="flex min-w-0 items-center gap-2 animate-fade-in-up font-medium text-center"
             >
               <span class="px-2 py-0.5 rounded-full bg-white/20 text-white font-bold text-[10px] uppercase tracking-wider shrink-0 hidden sm:inline">
                 {{ msg.badge }}
               </span>
               <span class="material-symbols-outlined text-[16px] text-amber-300 shrink-0">{{ msg.icon }}</span>
               <span class="truncate text-[11px] sm:text-[12px] font-semibold">{{ msg.text }}</span>
-              <a [routerLink]="msg.link" class="underline hover:text-amber-200 text-[11px] font-bold shrink-0 ml-1 transition-colors hidden md:inline-flex items-center gap-0.5">
+              <a [routerLink]="msg.link" [ngClass]="msg.link === '/blog' ? 'inline-flex' : 'hidden md:inline-flex'" class="underline hover:text-amber-200 text-[11px] font-bold shrink-0 ml-1 transition-colors items-center gap-0.5">
                 <span>{{ msg.linkText }}</span>
                 <span class="material-symbols-outlined text-[12px]">arrow_forward</span>
               </a>
@@ -56,7 +56,7 @@
         </div>
       </div>
 
-      <div *ngIf="!isHomeRoute() && !isCustomStudioRoute() && !isPurchaseRoute()" class="storefront-search z-40 px-3" [class.purchase-search]="isPurchaseRoute()" style="padding-bottom: env(safe-area-inset-bottom)" aria-label="Tìm kiếm sản phẩm">
+      <div *ngIf="!isHomeRoute() && !isBlogRoute() && !isCustomStudioRoute() && !isPurchaseRoute()" class="storefront-search z-40 px-3" [class.purchase-search]="isPurchaseRoute()" style="padding-bottom: env(safe-area-inset-bottom)" aria-label="Tìm kiếm sản phẩm">
         <div class="w-full max-w-lg mx-auto pointer-events-auto">
           <app-pill-search [floating]="!isPurchaseRoute()"></app-pill-search>
         </div>
@@ -94,6 +94,7 @@
                 <li><a routerLink="/custom-studio" class="hover:text-[#800020] transition">Custom Studio Bespoke</a></li>
                 <li><a routerLink="/flash-sale" class="hover:text-[#800020] transition">Flash Sale Khung Giờ Vàng</a></li>
                 <li><a routerLink="/loyalty" class="hover:text-[#800020] transition">Giftory Rewards Club</a></li>
+                <li><a routerLink="/blog" routerLinkActive="font-bold text-[#800020]" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" class="hover:text-[#800020] transition">Blog Giftory</a></li>
               </ul>
             </div>
 
@@ -137,9 +138,9 @@
     </div>
 
     <!-- AI Concierge Floating Assistant & Zalo (Hidden in Custom Studio) -->
-    <div *ngIf="!isCustomStudioRoute()" class="storefront-assistance fixed right-6 z-40 flex items-center gap-3" [class.purchase-assistance]="isPurchaseRoute()" [ngClass]="isHomeRoute() ? 'bottom-6' : 'bottom-24 xl:bottom-6'">
+    <div *ngIf="!isCustomStudioRoute()" class="storefront-assistance fixed right-6 z-40 flex items-center gap-3" [class.purchase-assistance]="isPurchaseRoute()" [class.blog-assistance]="isBlogRoute()" [ngClass]="isHomeRoute() ? 'bottom-6' : 'bottom-24 xl:bottom-6'">
       <!-- Quick Zalo Button (Circular) -->
-      <a 
+      <a *ngIf="!isBlogRoute()"
         href="https://zalo.me" 
         target="_blank" 
         class="w-12 h-12 rounded-full bg-[#800020] hover:bg-[#660019] text-[#FFF5E1] flex items-center justify-center font-bold text-xs shadow-xl shadow-[#800020]/20 hover:shadow-2xl hover:scale-105 transition-all duration-300 border-2 border-white cursor-pointer" 
@@ -149,7 +150,7 @@
       </a>
 
       <!-- AI Concierge Sparkle Button -->
-      <app-ai-concierge [compact]="isPurchaseRoute()"></app-ai-concierge>
+      <app-ai-concierge [compact]="isPurchaseRoute() || isBlogRoute()"></app-ai-concierge>
     </div>
   </div>
 </ng-container>

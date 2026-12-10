@@ -1,0 +1,74 @@
+:host {
+  display: block;
+}
+
+.blog-index {
+  max-width: 64rem;
+  margin-inline: auto;
+}
+
+.breadcrumbs {
+  display: flex;
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+  color: #655151;
+  font-size: 0.8125rem;
+}
+
+.breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.blog-header {
+  --type-page-title: clamp(2rem, 4.25vw, 3.25rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid #eadbcf;
+  border-radius: var(--radius-card);
+  background: #f5ede5;
+}
+
+.blog-header > div:first-child {
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.blog-header h1 {
+  color: var(--regal-burgundy);
+  font-family: 'Giftory Card Serif', Georgia, serif;
+  font-weight: 650;
+}
+
+.blog-header p {
+  max-width: 36ch;
+  margin-top: 0.5rem;
+  color: #68534c;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.blog-header-art {
+  align-self: stretch;
+  min-height: 11rem;
+  background: #efe3d6 url('/images/blog/blog-giftory.webp') center / cover no-repeat;
+}
+
+.blog-posts {
+  margin-top: clamp(1.25rem, 3vw, 2rem);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--regal-burgundy);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .blog-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .blog-header-art {
+    display: none;
+  }
+}

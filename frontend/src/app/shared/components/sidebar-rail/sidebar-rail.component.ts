@@ -18,10 +18,10 @@ import { CartService } from '../../../core/services/cart.service';
     @media(max-width:767px) {
       .store-rail { bottom:0;right:0;width:100%;height:calc(72px + env(safe-area-inset-bottom));padding:6px 6px calc(6px + env(safe-area-inset-bottom));flex-direction:row;gap:4px;border-right:0;border-top-width:1px; }
       .rail-brand { display:none; }
-      .rail-nav { width:auto;padding:0;overflow:visible; }
+      .rail-nav { width:auto;min-width:0;padding:0;overflow:visible; }
       .rail-links { flex-direction:row;gap:2px; }
       .rail-links .rail-link { min-width:0;min-height:54px;flex:1;border-radius:12px;gap:4px; }
-      .rail-link .material-symbols-outlined { font-size:21px; }
+      .rail-link .material-symbols-outlined { width:1em;overflow:hidden;font-size:21px; }
       .rail-account { border:0;padding:0 2px; }
       .rail-account>button { width:36px;height:36px; }
       .account-popover { position:fixed;left:auto;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);max-height:calc(100dvh - 110px); }

@@ -7,11 +7,12 @@ import { ProductService } from '../../core/services/product.service';
 import { Product, Category } from '../../core/models';
 import { MarketingCampaign, MarketingService } from '../../core/services/marketing.service';
 import { FlashSaleCountdownService } from '../../core/services/flash-sale-countdown.service';
+import { BlogPostListComponent } from '../blog/blog-post-list.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [PillSearchComponent, CommonModule, RouterModule, ProductCardComponent],
+  imports: [PillSearchComponent, CommonModule, RouterModule, ProductCardComponent, BlogPostListComponent],
   template: `
     <div class="relative min-h-screen pb-24">
       <!-- BEGIN: HeroDiscoverySection -->
@@ -273,6 +274,16 @@ import { FlashSaleCountdownService } from '../../core/services/flash-sale-countd
             </div>
           </div>
         </div>
+      </section>
+
+      <section class="mx-auto mt-10 max-w-7xl px-4 md:px-8" aria-labelledby="home-blog-title">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h2 id="home-blog-title" class="text-2xl font-bold text-[#800020] sm:text-3xl">Blog Giftory</h2>
+          <a routerLink="/blog" class="inline-flex min-h-11 items-center text-sm font-bold text-[#800020] underline underline-offset-4 hover:text-[#660019]">
+            Xem tất cả bài viết
+          </a>
+        </div>
+        <app-blog-post-list [underSectionHeading]="true" />
       </section>
     </div>
   `

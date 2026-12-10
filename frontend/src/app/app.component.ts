@@ -37,6 +37,7 @@ export class AppComponent {
   cartService = inject(CartService);
 
   isHomeRoute = signal(true);
+  isBlogRoute = signal(false);
   isPurchaseRoute = signal(false);
   isCheckoutRoute = signal(false);
   isAuthRoute = signal(false);
@@ -73,6 +74,13 @@ export class AppComponent {
       text: 'Đăng ký hội viên Giftory Club & Nhận ngay 100 điểm thưởng',
       linkText: 'Nhận 100 điểm',
       link: '/loyalty'
+    },
+    {
+      icon: 'auto_stories',
+      badge: 'Blog Giftory',
+      text: 'Câu chuyện và gợi ý chọn quà',
+      linkText: 'Đọc Blog',
+      link: '/blog'
     }
   ];
 
@@ -83,6 +91,7 @@ export class AppComponent {
     if (typeof window !== 'undefined') {
       const path = window.location.pathname;
       this.isHomeRoute.set(path === "/");
+      this.isBlogRoute.set(/^\/blog(?:\/|$)/.test(path));
       this.isPurchaseRoute.set(/^\/(cart|checkout)(?:[/?#]|$)/.test(path));
       this.isCheckoutRoute.set(/^\/checkout(?:[/?#]|$)/.test(path));
       this.isAuthRoute.set(/^\/(login|register|forgot-password|reset-password)(?:[/?#]|$)/.test(path));
@@ -102,6 +111,7 @@ export class AppComponent {
       this.isAdminRoute.set(event.urlAfterRedirects.startsWith('/admin'));
       this.isCustomStudioRoute.set(event.urlAfterRedirects.startsWith('/custom-studio'));
       this.isHomeRoute.set(event.urlAfterRedirects.split(/[?#]/)[0] === "/");
+      this.isBlogRoute.set(/^\/blog(?:\/|$)/.test(event.urlAfterRedirects.split(/[?#]/)[0]));
       this.isPurchaseRoute.set(/^\/(cart|checkout)(?:[/?#]|$)/.test(event.urlAfterRedirects));
       this.isCheckoutRoute.set(/^\/checkout(?:[/?#]|$)/.test(event.urlAfterRedirects));
       window.scrollTo(0, 0);

@@ -1,0 +1,105 @@
+<article class="blog" aria-labelledby="story-title">
+  <nav class="breadcrumbs" aria-label="Đường dẫn">
+    <a routerLink="/">Trang chủ</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/blog">Blog Giftory</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ isChristmas ? 'Giáng sinh' : 'Câu chuyện quà tặng' }}</span>
+  </nav>
+
+  <header class="story-hero">
+    <div class="story-heading">
+      <h1 id="story-title">{{ story.title }}</h1>
+      <p>{{ story.subtitle }}</p>
+    </div>
+    <img class="story-cover" [src]="'/images/blog/' + story.cover"
+      [alt]="story.alt" width="960" height="640" fetchpriority="high" />
+  </header>
+
+  <div class="story-layout">
+    <nav class="story-contents" aria-labelledby="story-contents-label">
+      <p id="story-contents-label">Trong bài viết</p>
+      <ul>
+        @for (section of story.sections; track section.id) {
+          <li><button type="button" (click)="readSection(section.id)">{{ section.label }}</button></li>
+        }
+      </ul>
+    </nav>
+
+    <div class="story-body">
+      @if (isChristmas) {
+        <div class="story-intro">
+          <p>Chiều cuối năm, bạn đi ngang qua một cửa hàng đã treo đèn Giáng sinh và chợt nhớ đến những người mình muốn gặp trước khi tháng Mười Hai kết thúc.</p>
+          <p>Có người bạn đã hẹn uống cà phê mấy lần. Có người ở nhà vẫn thường nhắn hỏi bạn ăn tối chưa. Nếu muốn gửi họ một món quà, hãy bắt đầu từ một điều bạn nhớ về họ trong năm qua.</p>
+        </div>
+
+        <section aria-labelledby="family">
+          <h2 id="family" tabindex="-1">Quà Giáng sinh cho gia đình</h2>
+          <p>Nếu mẹ hay pha trà buổi sáng, hãy chọn một chiếc cốc vừa tay, gói cùng loại trà mẹ thích. Nếu bố thường mang nước theo khi ra ngoài, một chiếc bình giữ nhiệt gọn nhẹ có thể theo bố mỗi ngày. Bạn có thể thêm tên hoặc một lời nhắn ở mặt sau món quà để dành cho lần đầu họ mở hộp.</p>
+          <p>Với anh chị em ở xa, thử in một tấm ảnh cả nhà và gửi kèm vài dòng hỏi về chuyện lần trước hai người nói dở. Món quà ấy cũng có thể là cái cớ để hẹn nhau một bữa cơm khi về nhà.</p>
+        </section>
+
+        <section aria-labelledby="friends">
+          <h2 id="friends" tabindex="-1">Quà cho bạn bè và đồng nghiệp</h2>
+          <p>Với bạn thân, một cuốn sổ nhỏ có thể bắt đầu bằng danh sách những nơi hai người từng hẹn sẽ đi. Nếu bạn ấy thích cà phê, thử gói một túi hạt nhỏ cùng lời hẹn pha thử vào buổi hai người gặp lại.</p>
+          <p>Nếu đang chuẩn bị quà Secret Santa, hãy xem mức ngân sách cả nhóm đã thống nhất rồi chọn thứ dễ dùng, như một cuốn sổ trơn hoặc một chiếc cốc. Khi biết rõ sở thích của người nhận, bạn có thể chọn màu họ hay dùng hoặc thêm một chi tiết nhỏ trong <a class="inline-action" routerLink="/custom-studio">Giftory Studio</a>.</p>
+        </section>
+
+        <section aria-labelledby="card">
+          <h2 id="card" tabindex="-1">Viết vài dòng trên thiệp Giáng sinh</h2>
+          <p>Nếu chưa biết viết gì, hãy kể một việc cụ thể mà bạn vẫn nhớ. Chẳng hạn, “Cảm ơn vì hôm đó đã ngồi đợi mình tan làm. Lần tới mình mời cà phê nhé. Giáng sinh vui vẻ!”</p>
+          <p>Gấp tấm thiệp lại, đề tên người nhận rồi đặt ngay trên món quà. Khi mở hộp, họ sẽ đọc được lời bạn muốn nói trước tiên.</p>
+        </section>
+
+      } @else {
+        <div class="story-intro">
+          <p>Bạn mở điện thoại, tìm một món quà sinh nhật cho người bạn thân đã lâu chưa gặp.</p>
+          <p>Một chiếc cốc. Một cuốn sổ. Một chiếc túi mang đi học, đi làm mỗi ngày.</p>
+          <p>Bạn lướt qua nhiều lựa chọn rồi dừng lại trước câu hỏi: “Người ấy sẽ thích món nào?”</p>
+          <p>Hai người từng ngồi cạnh nhau trong lớp, chia nhau những bữa ăn vội và nói về đủ thứ chuyện trên đời. Sau khi ra trường, mỗi người đến một thành phố. Những cuộc gặp dần được thay bằng vài dòng tin nhắn, một tấm ảnh gửi lúc nghỉ trưa, đôi khi là lời hẹn: “Hôm nào về thì gặp nhé.”</p>
+          <p>Bạn vẫn nhớ người ấy luôn mang theo cà phê vào mỗi buổi sáng. Nhớ cả biệt danh hai người đặt cho nhau từ thời đi học.</p>
+          <p>Vậy là bạn quay lại xem chiếc cốc vừa lướt qua.</p>
+          <p>Lần này, bạn hình dung trên chiếc cốc có thêm một dòng chữ nhỏ. Một câu nói quen thuộc đến mức người ấy vừa đọc đã biết ngay ai gửi.</p>
+          <p class="story-pullquote">Món quà bắt đầu có hình dáng của một kỷ niệm.</p>
+        </div>
+
+        <section aria-labelledby="why-gifts">
+          <h2 id="why-gifts" tabindex="-1">Điều khiến bạn chọn một món quà</h2>
+          <p>Khi nghĩ về người nhận, những chi tiết rất nhỏ thường xuất hiện trước.</p>
+          <p>Mẹ hay quên uống nước khi bận việc. Người yêu thích ghi lại những điều vụn vặt trong ngày. Cô bạn thân luôn mang theo một chiếc túi đầy sách, tai nghe và những món đồ “biết đâu sẽ cần”.</p>
+          <p>Những điều bạn nhớ giúp việc chọn quà trở nên rõ ràng hơn. Bạn biết món đồ ấy có thể xuất hiện ở đâu trong cuộc sống của họ: trên bàn làm việc, trong góc bếp, giữa những trang sổ hay trên một chuyến đi.</p>
+          <p>Rồi bạn thêm vào đó một dấu hiệu riêng. Một cái tên. Một bức ảnh chụp hơi lệch nhưng cả hai đều thích. Một lời nhắn mà bình thường bạn vẫn ngại nói thành lời.</p>
+          <p>Đến lúc ấy, việc chọn quà cũng trở thành một cách để bạn kể rằng: “Mình vẫn nhớ những điều này về bạn.”</p>
+        </section>
+
+        <section aria-labelledby="giftory-story">
+          <h2 id="giftory-story" tabindex="-1">Giftory bắt đầu từ những câu chuyện như thế</h2>
+          <p>Tên gọi <strong>Giftory</strong> được kết hợp từ “Gift” — món quà và “Story” — câu chuyện. Đó cũng là điều Giftory muốn gìn giữ trong trải nghiệm chọn quà: mỗi món đồ đều có cơ hội mang theo một phần ký ức, tình cảm và sự quan tâm của người trao.</p>
+          <p>Bạn có thể bắt đầu bằng một sản phẩm quen thuộc, rồi lựa chọn những chi tiết phù hợp với người nhận. Một chiếc bình cho người thường xuyên di chuyển. Một cuốn sổ cho người thích viết. Một bộ quà được kết hợp theo dịp mà bạn muốn cùng họ ghi nhớ.</p>
+          <p>Nếu vẫn đang phân vân, <button class="inline-action" type="button" (click)="concierge.openWithPrompt()">AI Concierge</button> giúp bạn tìm ý tưởng từ những thông tin gần gũi: bạn muốn tặng ai, vào dịp nào và trong khoảng ngân sách bao nhiêu.</p>
+          <p>Khi đã tìm được món đồ phù hợp, <a class="inline-action" routerLink="/custom-studio">Giftory Studio</a> là nơi bạn đưa câu chuyện của mình vào thiết kế — qua tên, hình ảnh hoặc lời nhắn trên những sản phẩm hỗ trợ cá nhân hóa.</p>
+          <p>Bạn là người hiểu vì sao bức ảnh ấy đáng giữ lại. Vì sao dòng chữ ấy khiến người nhận bật cười. Giftory giúp bạn tìm một cách để gửi những điều đó đi.</p>
+        </section>
+
+        <section aria-labelledby="opening-the-gift">
+          <h2 id="opening-the-gift" tabindex="-1">Câu chuyện tiếp tục khi món quà được mở ra</h2>
+          <p>Hãy quay lại với chiếc cốc dành cho người bạn ở xa.</p>
+          <p>Bạn chọn dòng chữ từng xuất hiện trong những cuộc trò chuyện của hai người. Viết thêm một tấm thiệp, kể rằng dạo này bạn vẫn uống cà phê ở quán cũ, chỉ có chiếc ghế đối diện là thường để trống.</p>
+          <p>Bạn hình dung người ấy mở hộp, đọc dòng chữ rồi bật cười. Có lẽ ngay sau đó sẽ là một cuộc gọi. Câu chuyện bắt đầu bằng: “Sao vẫn còn nhớ cái tên này vậy?”</p>
+          <p>Một món quà nhỏ đã mở ra dịp để hai người nói chuyện lâu hơn một chút.</p>
+          <p>Đó là trải nghiệm Giftory hướng đến qua thông điệp <strong>“Mỗi món quà, một câu chuyện riêng”</strong>: giúp những điều bạn nhớ về một người tìm được cách hiện diện trong cuộc sống của họ.</p>
+        </section>
+
+      }
+
+      <footer class="story-cta">
+        <p class="story-question"><strong>{{ story.closingQuestion }}</strong></p>
+        <p>{{ story.invitation }}</p>
+        <div class="story-actions">
+          <a class="story-button story-button-primary" routerLink="/products">Khám phá quà tặng</a>
+          <a class="story-button story-button-secondary" routerLink="/custom-studio">Mở Giftory Studio</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+</article>

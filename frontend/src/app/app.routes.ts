@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { christmasStory, giftStory } from './features/blog/blog-posts';
 import { authGuard, adminGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
@@ -12,6 +13,23 @@ export const routes: Routes = [
   {
     path: 'products',
     loadComponent: () => import('./features/products/products.component').then(m => m.ProductsComponent)
+  },
+  {
+    path: 'blog',
+    pathMatch: 'full',
+    title: 'Blog Giftory',
+    loadComponent: () => import('./features/blog/blog-index.component').then(m => m.BlogIndexComponent)
+  },
+  {
+    path: 'blog/' + giftStory.slug,
+    title: giftStory.title + ' | Giftory',
+    loadComponent: () => import('./features/blog/blog.component').then(m => m.BlogComponent)
+  },
+  {
+    path: 'blog/' + christmasStory.slug,
+    title: christmasStory.title + ' | Giftory',
+    data: { christmas: true },
+    loadComponent: () => import('./features/blog/blog.component').then(m => m.BlogComponent)
   },
   {
     path: 'products/:slug',

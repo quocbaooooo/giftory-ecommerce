@@ -46,6 +46,9 @@
     left: auto;
     bottom: calc(88px + env(safe-area-inset-bottom)) !important;
   }
+  .storefront-assistance.blog-assistance {
+    bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+  }
   .storefront-assistance > a {
     display: none;
   }
