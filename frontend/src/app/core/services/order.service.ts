@@ -40,8 +40,12 @@ export class OrderService {
   scheduleGift(orderCode: string, phone: string | undefined, window: string): Observable<any> { return this.api.post(`orders/${encodeURIComponent(orderCode)}/gift-schedule`, { phone, window }); }
   settleGiftDemo(orderCode: string, phone?: string): Observable<Order> { return this.api.post<Order>(`orders/${encodeURIComponent(orderCode)}/gift-settle-demo`, { phone }); }
 
-  simulateDemoPayment(orderCode: string, phone?: string): Observable<Order> {
-    return this.api.post<Order>(`orders/${encodeURIComponent(orderCode)}/demo-payment`, { phone });
+  requestDemoPaymentOtp(orderCode: string, phone?: string): Observable<{ enabled: boolean; paid?: boolean; demoCode?: string }> {
+    return this.api.post(`orders/${encodeURIComponent(orderCode)}/demo-payment/otp`, { phone });
+  }
+
+  confirmDemoPayment(orderCode: string, code: string, phone?: string): Observable<Order> {
+    return this.api.post<Order>(`orders/${encodeURIComponent(orderCode)}/demo-payment`, { code, phone });
   }
 
 }

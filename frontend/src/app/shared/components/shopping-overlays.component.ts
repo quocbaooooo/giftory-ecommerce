@@ -7,11 +7,12 @@ import { CartService } from '../../core/services/cart.service';
 import { ProductService } from '../../core/services/product.service';
 import { ProductOptions } from './product-options';
 import { Product } from '../../core/models';
+import { CdnImagePipe } from '../pipes/cdn-image.pipe';
 
 @Component({
   selector: 'app-shopping-overlays',
   standalone: true,
-  imports: [CommonModule, RouterModule, DialogFocusDirective, CartPackagingComponent],
+  imports: [CommonModule, RouterModule, DialogFocusDirective, CartPackagingComponent, CdnImagePipe],
   host: { '(document:keydown.escape)': 'close()' },
   styles: [`
     @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
@@ -83,7 +84,7 @@ import { Product } from '../../core/models';
               <!-- 1. Header Sản phẩm gọn nhẹ -->
               <div class="flex gap-3.5 items-start">
                 <div class="relative w-20 h-20 sm:w-22 sm:h-22 rounded-2xl overflow-hidden bg-[#FFF5E1] shrink-0 border border-[#EBD3AE]">
-                  <img [src]="options.activeImage() || (p.images && p.images[0]) || ''" [alt]="p.name" class="w-full h-full object-cover">
+                  <img [src]="((options.activeImage() || (p.images && p.images[0])) | cdnImage:1080) || ''" [alt]="p.name" class="w-full h-full object-cover">
                 </div>
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-1.5 mb-1">
@@ -246,7 +247,7 @@ import { Product } from '../../core/models';
             <div class="divide-y divide-slate-100 max-h-[60vh] overflow-y-auto py-2">
               @for (item of cart.items(); track item._id || $index) {
                 <div class="flex gap-3.5 py-3.5 items-center">
-                  <img [src]="item.image || item.productId?.images?.[0]" [alt]="item.productId?.name || ''" class="w-16 h-16 object-cover rounded-xl border border-slate-100 shrink-0">
+                  <img [src]="(item.image || item.productId?.images?.[0]) | cdnImage:320" [alt]="item.productId?.name || ''" class="w-16 h-16 object-cover rounded-xl border border-slate-100 shrink-0">
                   <div class="flex-1 min-w-0">
                     <p class="font-semibold text-sm text-slate-900 truncate">{{ item.productId?.name || item.name }}</p>
                     <p class="text-xs text-slate-500">{{ item.variantName }} × {{ item.quantity }}</p>

@@ -5,6 +5,7 @@ import { RouterModule } from '@angular/router';
 import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
 import { ProductService } from '../../core/services/product.service';
 import { Product, Category } from '../../core/models';
+import { CdnImagePipe } from '../../shared/pipes/cdn-image.pipe';
 import { MarketingCampaign, MarketingService } from '../../core/services/marketing.service';
 import { FlashSaleCountdownService } from '../../core/services/flash-sale-countdown.service';
 import { BlogPostListComponent } from '../blog/blog-post-list.component';
@@ -12,7 +13,7 @@ import { BlogPostListComponent } from '../blog/blog-post-list.component';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [PillSearchComponent, CommonModule, RouterModule, ProductCardComponent, BlogPostListComponent],
+  imports: [PillSearchComponent, CommonModule, RouterModule, ProductCardComponent, BlogPostListComponent, CdnImagePipe],
   template: `
     <div class="relative min-h-screen pb-24">
       <!-- BEGIN: HeroDiscoverySection -->
@@ -28,7 +29,7 @@ import { BlogPostListComponent } from '../blog/blog-post-list.component';
                 @for (prod of marqueeProducts(); track prod._id) {
                   <a [routerLink]="['/products', prod.slug]" [attr.aria-label]="'Xem ' + prod.name" class="group block h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[22px] bg-white shadow-[0_5px_18px_rgba(43, 26, 26,0.12)] ring-1 ring-white transition duration-300 hover:-translate-y-1 hover:scale-105 hover:shadow-[0_10px_24px_rgba(128, 0, 32,0.2)] sm:h-[88px] sm:w-[88px]">
                     @if (prod.images[0]) {
-                      <img [src]="prod.images[0]" [alt]="prod.name" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+                      <img [src]="prod.images[0] | cdnImage:320" [alt]="prod.name" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
                     } @else {
                       <span class="material-symbols-outlined flex h-full items-center justify-center text-3xl text-[#800020]/40">card_giftcard</span>
                     }
@@ -37,7 +38,7 @@ import { BlogPostListComponent } from '../blog/blog-post-list.component';
                 @for (prod of marqueeProducts(); track 'repeat-' + prod._id) {
                   <a [routerLink]="['/products', prod.slug]" tabindex="-1" aria-hidden="true" class="group block h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[22px] bg-white shadow-[0_5px_18px_rgba(43, 26, 26,0.12)] ring-1 ring-white transition duration-300 hover:-translate-y-1 hover:scale-105 hover:shadow-[0_10px_24px_rgba(128, 0, 32,0.2)] sm:h-[88px] sm:w-[88px]">
                     @if (prod.images[0]) {
-                      <img [src]="prod.images[0]" [alt]="prod.name" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+                      <img [src]="prod.images[0] | cdnImage:320" [alt]="prod.name" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
                     } @else {
                       <span class="material-symbols-outlined flex h-full items-center justify-center text-3xl text-[#800020]/40">card_giftcard</span>
                     }
@@ -51,7 +52,7 @@ import { BlogPostListComponent } from '../blog/blog-post-list.component';
         <!-- Logo Giftory nhận diện thương hiệu (Cân đối tỉ lệ nổi bật) -->
         @if (campaignsLoaded() && campaigns().length === 0) {
           <div class="relative z-10 my-3 flex flex-col items-center">
-            <img src="/logo1.png" alt="Giftory" class="w-auto h-20 md:h-24 object-contain mx-auto transition-transform hover:scale-105 duration-300 drop-shadow-md">
+            <img src="/logo1-864.webp" width="864" height="288" fetchpriority="high" alt="Giftory" class="w-auto h-20 md:h-24 object-contain mx-auto transition-transform hover:scale-105 duration-300 drop-shadow-md">
           </div>
         }
 
@@ -88,7 +89,7 @@ import { BlogPostListComponent } from '../blog/blog-post-list.component';
                 </div>
 
                 <div class="group relative order-1 min-h-[220px] overflow-hidden bg-[#FDF0D5] md:order-2 md:min-h-full">
-                  <img [src]="campaignImage()" [alt]="activeCampaign()!.imageAlt || activeCampaign()!.title" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
+                  <img [src]="campaignImage() | cdnImage:1280" [alt]="activeCampaign()!.imageAlt || activeCampaign()!.title" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
                   <div class="absolute inset-0 bg-gradient-to-t from-[#4D0013]/40 via-transparent to-white/10 md:bg-gradient-to-l md:from-transparent md:via-transparent md:to-white/10"></div>
                   <div class="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full border border-white/50 bg-white/80 px-3 py-2 text-xs font-bold text-[#800020] shadow-lg backdrop-blur-md sm:bottom-6 sm:left-6">
                     <span class="material-symbols-outlined text-base text-[#800020]">verified</span>
@@ -119,7 +120,7 @@ import { BlogPostListComponent } from '../blog/blog-post-list.component';
             <a [routerLink]="['/products']" [queryParams]="{ category: cat.slug }" class="group relative hover:z-20 focus-visible:z-20 inline-flex shrink-0 items-center gap-2 rounded-full border border-[#EBD3AE] bg-white px-4 py-2 text-xs font-semibold text-[#2B1A1A] shadow-sm transition-all hover:bg-[#FFF5E1] hover:text-[#800020]">
               <span class="category-icon inline-flex h-5 w-5 shrink-0 origin-center items-center justify-center overflow-hidden text-[11px] transition-transform duration-200 ease-out group-hover:scale-[1.35] group-focus-visible:scale-[1.35] motion-reduce:transition-none">
                 @if (cat.emoji && (cat.emoji.startsWith('http') || cat.emoji.startsWith('/') || cat.emoji.startsWith('data:') || cat.emoji.length > 10)) {
-                  <img [src]="cat.emoji" [alt]="cat.name" class="h-full w-full object-contain" />
+                  <img [src]="cat.emoji | cdnImage:96" loading="lazy" decoding="async" [alt]="cat.name" class="h-full w-full object-contain" />
                 } @else {
                   {{ cat.emoji || '✨' }}
                 }

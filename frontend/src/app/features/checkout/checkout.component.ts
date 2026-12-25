@@ -1,7 +1,6 @@
 import { CartVouchersComponent } from '../../shared/components/cart-vouchers.component';
 import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
-import { Subscription, timer, of, catchError, exhaustMap, switchMap, timeout } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { Subscription, timer, of, catchError, exhaustMap, timeout } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
@@ -601,7 +600,7 @@ import { GreetingCardPreviewComponent } from '../../shared/components/greeting-c
       <!-- PAYMENT GATEWAY VIETQR MODAL (BR-05, BR-06, AF2, AF4, EF1) -->
       @if (showPaymentModal() && pendingOrder()) {
         <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
-          <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-[#EBD3AE] space-y-6 relative overflow-hidden">
+          <div class="bg-white rounded-3xl max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-[#EBD3AE] space-y-6 relative">
             
             <!-- Top Header -->
             <div class="text-center space-y-2">
@@ -612,8 +611,8 @@ import { GreetingCardPreviewComponent } from '../../shared/components/greeting-c
               <p class="text-xs text-slate-500">
                 Mã đơn hàng: <strong class="text-slate-800 font-mono">#{{ pendingOrder().orderCode }}</strong>
               </p>
-              @if (demoPayment) {
-                <p class="text-xs font-semibold text-amber-800 bg-amber-50 rounded-xl p-3">Thanh toán mô phỏng cho đồ án. Không chuyển tiền thật. Hệ thống tự xác nhận sau khoảng 4 giây.</p>
+              @if (demoPayment()) {
+                <p class="text-xs font-semibold text-amber-800 bg-amber-50 rounded-xl p-3">Thanh toán mô phỏng cho đồ án. Không chuyển tiền thật. Nhập mã OTP bên dưới để xác nhận.</p>
               }
             </div>
 
@@ -629,14 +628,15 @@ import { GreetingCardPreviewComponent } from '../../shared/components/greeting-c
             }
 
             @if (qrImageFailed()) {
-              <p role="alert" class="text-xs text-rose-700">Không tải được mã QR. Bạn có thể chuyển khoản theo thông tin bên dưới hoặc thử lại.</p>
+              <p role="alert" class="text-xs text-rose-700">{{ demoPayment() ? 'Không tải được mã QR minh họa. Bạn vẫn có thể nhập mã OTP để xác nhận.' : 'Không tải được mã QR. Bạn có thể chuyển khoản theo thông tin bên dưới hoặc thử lại.' }}</p>
             }
+            @if (demoPayment() !== null) {
             <!-- QR Code Section -->
             <div class="bg-[#FFFBF2] rounded-2xl p-5 border border-[#EBD3AE] text-center space-y-4">
               <div class="bg-white p-3 rounded-2xl inline-block shadow-md">
                 <img 
                   [hidden]="qrImageFailed()"
-                  [src]="demoPayment ? 'https://api.qrserver.com/v1/create-qr-code/?size=208x208&data=GIFTORY-DEMO-' + pendingOrder().orderCode + '&v=' + qrVersion() : 'https://img.vietqr.io/image/MB-0988889999-compact2.png?amount=' + pendingOrder().pricing.depositAmount + '&addInfo=' + pendingOrder().orderCode + '&accountName=GIFTORY%20STUDIO&v=' + qrVersion()"
+                  [src]="demoPayment() ? 'https://api.qrserver.com/v1/create-qr-code/?size=208x208&data=GIFTORY-DEMO-' + pendingOrder().orderCode + '&v=' + qrVersion() : 'https://img.vietqr.io/image/MB-0988889999-compact2.png?amount=' + pendingOrder().pricing.depositAmount + '&addInfo=' + pendingOrder().orderCode + '&accountName=GIFTORY%20STUDIO&v=' + qrVersion()"
                   alt="VietQR Code"
                   class="w-52 h-52 object-contain mx-auto rounded-xl"
                   (error)="onQrImageError($event)"
@@ -647,7 +647,7 @@ import { GreetingCardPreviewComponent } from '../../shared/components/greeting-c
                 <p class="font-bold text-[#800020] text-base">
                   {{ pendingOrder().pricing.depositAmount | number:'1.0-0' }}đ
                 </p>
-                @if (demoPayment) {
+                @if (demoPayment()) {
                   <p class="text-slate-500">Mã QR minh họa • Không phát sinh giao dịch thực</p>
                 } @else {
                   <p class="text-slate-600 font-semibold">Ngân hàng: MB Bank • STK: 0988889999</p>
@@ -656,22 +656,35 @@ import { GreetingCardPreviewComponent } from '../../shared/components/greeting-c
                 }
               </div>
             </div>
+            }
 
+            @if (paymentOtpDemoCode()) {
+            <form class="space-y-3" (ngSubmit)="confirmDemoPayment()">
+              <p class="text-center text-xs text-slate-600">Mã OTP mô phỏng dành cho đồ án (hiệu lực 5 phút):</p>
+              <p class="rounded-xl bg-amber-50 px-4 py-3 text-center text-lg font-extrabold tracking-widest text-[#800020]">{{ paymentOtpDemoCode() }}</p>
+              <label class="block text-xs font-bold text-slate-700">Nhập mã OTP 6 chữ số
+                <input name="paymentOtp" [(ngModel)]="paymentOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-xl tracking-[0.5em] font-bold focus:border-[#800020] focus:outline-none" [disabled]="paymentOtpBusy()" />
+              </label>
+              <button type="submit" [disabled]="paymentOtpBusy() || !paymentOtpCodeValid()" class="w-full rounded-xl bg-[#800020] px-4 py-3 text-sm font-bold text-[#FFF5E1] disabled:opacity-50">{{ paymentOtpBusy() ? 'Đang xác nhận…' : 'Xác nhận thanh toán' }}</button>
+              <button type="button" (click)="retryPayment()" [disabled]="paymentOtpBusy()" class="w-full rounded-xl border border-[#EBD3AE] px-4 py-2.5 text-xs font-bold text-[#800020] disabled:opacity-40">Lấy mã mới</button>
+            </form>
+            } @else {
             <div class="space-y-3 text-center" role="status" aria-live="polite">
               @if (!paymentError()) {
               <div class="flex items-center justify-center gap-2 text-sm font-semibold text-[#800020]">
                 <span class="w-4 h-4 border-2 border-[#EBD3AE] border-t-[#800020] rounded-full animate-spin" aria-hidden="true"></span>
-                <span>Đang chờ hệ thống xác nhận thanh toán</span>
+                <span>{{ demoPayment() === false ? 'Đang chờ hệ thống xác nhận thanh toán' : 'Đang lấy mã OTP…' }}</span>
               </div>
-              <p class="text-xs text-slate-500">{{ demoPayment ? 'Đang mô phỏng phản hồi từ cổng thanh toán…' : 'Quét mã QR bằng ứng dụng ngân hàng. Trang sẽ tự chuyển sang kết quả khi Giftory xác nhận đã nhận tiền.' }}</p>
+              @if (demoPayment() === false) { <p class="text-xs text-slate-500">Quét mã QR bằng ứng dụng ngân hàng. Trang sẽ tự chuyển sang kết quả khi Giftory xác nhận đã nhận tiền.</p> }
               }
               @if (paymentError()) {
                 <button type="button" (click)="retryPayment()" class="w-full py-3 px-4 bg-[#800020] hover:bg-[#660019] text-[#FFF5E1] font-bold text-sm rounded-xl">
                   Thử thanh toán lại
                 </button>
-                <p class="text-xs text-slate-500">{{ demoPayment ? 'Thử lại giao dịch mô phỏng trên cùng đơn hàng.' : 'Nếu đã chuyển tiền, vui lòng không chuyển thêm. Hệ thống vẫn tiếp tục kiểm tra giao dịch cho đơn hàng này.' }}</p>
+                @if (demoPayment() === false) { <p class="text-xs text-slate-500">Nếu đã chuyển tiền, vui lòng không chuyển thêm. Hệ thống vẫn tiếp tục kiểm tra giao dịch cho đơn hàng này.</p> }
               }
             </div>
+            }
 
           </div>
         </div>
@@ -681,7 +694,11 @@ import { GreetingCardPreviewComponent } from '../../shared/components/greeting-c
   `
 })
 export class CheckoutComponent implements OnInit, OnDestroy {
-  readonly demoPayment = !environment.production;
+  // null until the backend says whether this deployment simulates payments.
+  demoPayment = signal<boolean | null>(null);
+  paymentOtpDemoCode = signal('');
+  paymentOtpBusy = signal(false);
+  paymentOtpCode = '';
   cartService = inject(CartService);
   authService = inject(AuthService);
   private orderService = inject(OrderService);
@@ -1166,7 +1183,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           // Requires Online Payment / QR Deposit => Display VietQR Payment Modal (AF2, AF4)
           this.pendingOrder.set(order);
           this.showPaymentModal.set(true);
-          this.startPaymentPolling();
+          this.requestPaymentConfirmation();
         }
       },
       error: (err) => {
@@ -1273,6 +1290,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         this.guestOtpAttemptsRemaining.set(response.attemptsRemaining ?? this.guestOtpAttemptsRemaining());
         this.guestOtpResendsRemaining.set(response.resendsRemaining ?? Math.max(0, this.guestOtpResendsRemaining() - 1));
         this.guestOtpCode = '';
+        this.guestOtpDemoCode.set(response.demoCode || '');
         this.startGuestOtpCountdown(response.expiresInSeconds ?? 60);
       },
       error: error => {
@@ -1302,29 +1320,61 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.paymentError.set(null);
     this.qrImageFailed.set(false);
     this.qrVersion.update(value => value + 1);
-    this.startPaymentPolling();
+    this.requestPaymentConfirmation();
+  }
+
+  paymentOtpCodeValid(): boolean { return /^\d{6}$/.test(this.paymentOtpCode); }
+
+  private paymentPhone(order: any): string | undefined {
+    return order.gift?.enabled ? order.gift.sender.phone : order.customerInfo?.phone;
+  }
+
+  private showPaymentResult(order: any): void {
+    this.showPaymentModal.set(false);
+    this.router.navigate(['/payment-result', order.orderCode], { state: { lookupPhone: this.paymentPhone(order) } });
+  }
+
+  private requestPaymentConfirmation(): void {
+    const order = this.pendingOrder();
+    if (!order) return;
+    if (this.demoPayment() === false) { this.startPaymentPolling(); return; }
+    this.paymentPolling?.unsubscribe();
+    this.paymentOtpDemoCode.set('');
+    this.paymentOtpCode = '';
+    // Allow time for a sleeping demo host to wake up.
+    this.paymentPolling = this.orderService.requestDemoPaymentOtp(order.orderCode, this.paymentPhone(order)).pipe(timeout(60000)).subscribe({
+      next: response => {
+        this.demoPayment.set(response.enabled);
+        if (!response.enabled) this.startPaymentPolling();
+        else if (response.paid) this.showPaymentResult(order);
+        else this.paymentOtpDemoCode.set(response.demoCode || '');
+      },
+      error: error => this.paymentError.set(error.error?.message || 'Không lấy được mã OTP. Vui lòng kiểm tra kết nối và thử lại.'),
+    });
+  }
+
+  confirmDemoPayment(): void {
+    const order = this.pendingOrder();
+    if (!order || this.paymentOtpBusy() || !this.paymentOtpCodeValid()) return;
+    this.paymentOtpBusy.set(true);
+    this.paymentError.set(null);
+    this.paymentPolling?.unsubscribe();
+    this.paymentPolling = this.orderService.confirmDemoPayment(order.orderCode, this.paymentOtpCode, this.paymentPhone(order)).pipe(timeout(60000)).subscribe({
+      next: latest => {
+        this.paymentOtpBusy.set(false);
+        this.showPaymentResult(latest);
+      },
+      error: error => {
+        this.paymentOtpBusy.set(false);
+        this.paymentError.set(error.error?.message || 'Không xác nhận được thanh toán. Vui lòng kiểm tra kết nối và thử lại.');
+      },
+    });
   }
 
   private startPaymentPolling(): void {
     this.paymentPolling?.unsubscribe();
     const order = this.pendingOrder();
     if (!order) return;
-    if (this.demoPayment) {
-      this.paymentPolling = timer(4000).pipe(
-        switchMap(() => this.orderService.simulateDemoPayment(order.orderCode, (order.gift?.enabled ? order.gift.sender.phone : order.customerInfo?.phone)).pipe(timeout(10000)))
-      ).subscribe({
-        next: latest => {
-          if (latest.paymentStatus === 'PAID_FULL' || latest.paymentStatus === 'PARTIALLY_PAID_DEPOSIT_50') {
-            this.showPaymentModal.set(false);
-            this.router.navigate(['/payment-result', latest.orderCode], { state: { lookupPhone: (order.gift?.enabled ? order.gift.sender.phone : order.customerInfo?.phone) } });
-          } else {
-            this.paymentError.set('Giao dịch mô phỏng chưa được xác nhận. Vui lòng thử lại.');
-          }
-        },
-        error: () => this.paymentError.set('Không thể hoàn tất giao dịch mô phỏng. Vui lòng kiểm tra kết nối và thử lại.'),
-      });
-      return;
-    }
     this.paymentWaitStarted = Date.now();
     this.paymentPolling = timer(0, 5000).pipe(
       exhaustMap(() => this.orderService.getOrderByCode(order.orderCode, (order.gift?.enabled ? order.gift.sender.phone : order.customerInfo?.phone)).pipe(
@@ -1365,6 +1415,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     // Never substitute a decorative QR that cannot initiate the bank transfer.
     (event.target as HTMLImageElement).hidden = true;
     this.qrImageFailed.set(true);
-    this.paymentError.set('Không tải được mã QR thanh toán. Vui lòng thử lại hoặc sử dụng thông tin chuyển khoản bên dưới.');
+    if (!this.demoPayment()) this.paymentError.set('Không tải được mã QR thanh toán. Vui lòng thử lại hoặc sử dụng thông tin chuyển khoản bên dưới.');
   }
 }

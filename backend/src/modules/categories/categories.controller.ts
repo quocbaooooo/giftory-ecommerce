@@ -8,6 +8,8 @@ import {
   Param,
   Query,
   UseGuards,
+  Req,
+  Res,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { Types } from 'mongoose';
@@ -27,8 +29,25 @@ export class CategoriesController {
 
   @Get()
   @ApiOperation({ summary: 'Lấy danh sách tất cả danh mục sản phẩm đang hoạt động' })
-  async findAll() {
-    return this.categoriesService.findAll();
+  async findAll(@Req() req: any) {
+    // Render terminates TLS before Express, so prefer its public URL / forwarded protocol.
+    const protocol = String(req.headers['x-forwarded-proto'] || req.protocol).split(',')[0].trim();
+    const origin = process.env.RENDER_EXTERNAL_URL || `${protocol}://${req.headers.host}`;
+    return this.categoriesService.findAll(`${origin}/api`);
+  }
+
+  @Get(':id/icon')
+  @ApiOperation({ summary: 'Ảnh biểu tượng danh mục (tách khỏi danh sách để trình duyệt cache được)' })
+  async getIcon(@Param('id') id: string, @Res() res: any) {
+    const icon = await this.categoriesService.getInlineIcon(id);
+    res.set({
+      'Content-Type': icon.type,
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'X-Content-Type-Options': 'nosniff',
+      // An uploaded SVG must not run scripts if its URL is opened directly.
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+    });
+    res.end(icon.body);
   }
 
   @Get('admin/all')

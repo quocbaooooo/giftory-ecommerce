@@ -46,7 +46,7 @@ import { CartService } from '../../../core/services/cart.service';
   template: `
     <aside class="store-rail fixed left-0 md:inset-y-0 md:h-dvh md:w-20 bg-white/95 backdrop-blur-md border-[#EBD3AE] z-50 flex items-center shadow-sm">
       <a routerLink="/" class="rail-brand shrink-0 w-11 h-11 rounded-2xl flex items-center justify-center hover:bg-[#FFF5E1] focus-visible:outline-[#800020]" title="Trang chủ Giftory" aria-label="Trang chủ Giftory">
-        <img src="/logo.png" alt="Giftory" class="w-10 h-10 object-contain" />
+        <img src="/logo-192.webp" alt="Giftory" class="w-10 h-10 object-contain" />
       </a>
 
       <nav aria-label="Điều hướng chính" class="rail-nav flex-1 min-h-0">

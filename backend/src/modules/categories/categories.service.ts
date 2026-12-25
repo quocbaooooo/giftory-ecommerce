@@ -40,8 +40,28 @@ export class CategoriesService {
       .replace(/(^-|-$)/g, '');
   }
 
-  async findAll() {
-    return this.categoryModel.find({ isActive: true }).sort({ order: 1, createdAt: 1 }).exec();
+  // Uploaded icons may be stored as multi-hundred-kilobyte data URLs. Keep them out of the
+  // public list (and off the MongoDB connection) and point to a cacheable image instead.
+  async findAll(apiUrl = '/api') {
+    const categories = await this.categoryModel.aggregate([
+      { $match: { isActive: true } },
+      { $sort: { order: 1, createdAt: 1 } },
+      { $addFields: { hasInlineIcon: { $eq: [{ $substrCP: [{ $ifNull: ['$emoji', ''] }, 0, 11] }, 'data:image/'] } } },
+      { $addFields: { emoji: { $cond: ['$hasInlineIcon', '', { $ifNull: ['$emoji', '🎁'] }] } } },
+    ]).exec();
+    return categories.map(({ hasInlineIcon, ...category }) => hasInlineIcon
+      // The version changes whenever the category is saved, so the image itself can be immutable.
+      ? { ...category, emoji: `${apiUrl}/categories/${category._id}/icon?v=${new Date(category.updatedAt || 0).getTime()}` }
+      : category);
+  }
+
+  async getInlineIcon(id: string): Promise<{ type: string; body: Buffer }> {
+    const category = Types.ObjectId.isValid(id)
+      ? await this.categoryModel.findOne({ _id: id, isActive: true }).select('emoji').lean().exec()
+      : null;
+    const match = /^data:(image\/[a-z0-9.+-]+);base64,/i.exec(category?.emoji || '');
+    if (!match) throw new NotFoundException('Không tìm thấy ảnh biểu tượng danh mục');
+    return { type: match[1].toLowerCase(), body: Buffer.from(category!.emoji.slice(match[0].length), 'base64') };
   }
 
   async findAllAdmin(): Promise<any[]> {

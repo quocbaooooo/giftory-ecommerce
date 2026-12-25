@@ -310,6 +310,10 @@ export class Order {
     transferredToBp06At?: Date;
     bp06Note?: string;
   };
+
+  // Never returned by queries unless selected explicitly.
+  @Prop({ type: Object, select: false })
+  demoPaymentOtp?: { codeHash: string; expiresAt: Date };
 }
 
 export const OrderSchema = SchemaFactory.createForClass(Order);

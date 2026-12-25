@@ -1,3 +1,4 @@
+import { CdnImagePipe } from '../../../shared/pipes/cdn-image.pipe';
 import { DialogFocusDirective } from '../../../shared/components/dialog-focus.directive';
 import { ProductOptions } from '../../../shared/components/product-options';
 import { ProductReviewsComponent } from '../../care/product-reviews.component';
@@ -14,7 +15,7 @@ import { Product, ProductVariant } from '../../../core/models';
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, ProductCardComponent, ProductReviewsComponent, DialogFocusDirective],
+  imports: [CommonModule, RouterModule, FormsModule, ProductCardComponent, ProductReviewsComponent, DialogFocusDirective, CdnImagePipe],
   host: { '(document:keydown.escape)': 'lightbox.set(false)' },
   styles: [`
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -107,7 +108,8 @@ import { Product, ProductVariant } from '../../../core/models';
               </button>
 
               <!-- Main Image -->
-              <img [src]="activeImage() || 'https://placehold.co/600?text=Giftory'"
+              <img [src]="(activeImage() | cdnImage:1080) || 'https://placehold.co/600?text=Giftory'"
+                fetchpriority="high"
                 [alt]="prod.name"
                 (click)="lightbox.set(true)"
                 class="absolute inset-3 w-[calc(100%-1.5rem)] h-[calc(100%-1.5rem)] object-cover rounded-[22px] transition-all duration-300 cursor-pointer group-hover:scale-[1.01]">
@@ -126,7 +128,7 @@ import { Product, ProductVariant } from '../../../core/models';
                     [class.ring-2]="activeImage() === img"
                     [class.ring-[#F5D9AF]]="activeImage() === img"
                     [class.border-transparent]="activeImage() !== img">
-                    <img [src]="img" [alt]="prod.name" class="w-full h-full object-cover rounded-xl">
+                    <img [src]="img | cdnImage:320" decoding="async" [alt]="prod.name" class="w-full h-full object-cover rounded-xl">
                   </button>
                 }
               </div>

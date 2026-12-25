@@ -6,11 +6,12 @@ import { CartService } from '../../../core/services/cart.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { calculateDiscountPercent } from '../../../core/utils/product-price.util';
+import { CdnImagePipe, CdnSrcsetPipe } from '../../pipes/cdn-image.pipe';
 
 @Component({
   selector: 'app-product-card',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, CdnImagePipe, CdnSrcsetPipe],
   host: {
     class: 'flex flex-col h-full w-full'
   },
@@ -26,7 +27,9 @@ import { calculateDiscountPercent } from '../../../core/utils/product-price.util
       <!-- Top Image with Floating Badges -->
       <div class="relative w-full aspect-square rounded-xl overflow-hidden bg-slate-50 mb-3.5 flex items-center justify-center shrink-0">
         <img 
-          [src]="product.images && product.images.length ? product.images[0] : 'https://placehold.co/400'" 
+          [attr.srcset]="(product.images ? product.images[0] : null) | cdnSrcset:320:640:960"
+          sizes="(min-width: 1024px) 350px, (min-width: 640px) 45vw, 90vw"
+          [src]="product.images && product.images.length ? (product.images[0] | cdnImage:640) : 'https://placehold.co/400'" 
           [alt]="product.name"
           loading="lazy" decoding="async"
           class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

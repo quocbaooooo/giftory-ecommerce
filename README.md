@@ -95,6 +95,7 @@ Các biến chính:
 | `REFUND_GATEWAY_URL`, `REFUND_GATEWAY_TOKEN` | Adapter hoàn tiền |
 | `REVIEW_REWARD_POINTS` | Điểm thưởng sau khi đánh giá được duyệt; mặc định `0` |
 | `SUPPORT_ZALO_URL` | Liên kết Zalo hỗ trợ |
+| `DEMO_MODE` | Đặt `true` để bản deploy đồ án (`NODE_ENV=production`) trả OTP ngay trên màn hình; không bật cho cửa hàng thật |
 | `ENABLE_PAYMENT_SIMULATION` | Đặt `false` để tắt thanh toán mô phỏng |
 | `GEMINI_API_KEY` | Tùy chọn, bổ sung vào `.env` để bật phân tích bằng Gemini |
 
@@ -172,8 +173,8 @@ Các trang quản trị yêu cầu tài khoản ADMIN. API kiểm tra quyền ri
 
 - Sản phẩm cá nhân hóa áp dụng quy tắc cọc 50% trước khi chế tác. Trạng thái đơn hàng, thanh toán và tiến độ xưởng được quản lý riêng.
 - Gửi quà trực tiếp yêu cầu thiệp chúc mừng và trả trước toàn bộ; không hỗ trợ COD. Thông tin người mua và giá tiền được loại khỏi dữ liệu dành cho người nhận.
-- Khi chạy development, màn hình QR có thể tự xác nhận thanh toán mô phỏng sau 4 giây. Backend từ chối mô phỏng khi `NODE_ENV=production`; frontend production không bật bộ hẹn giờ.
-- Đặt COD không đăng nhập cần adapter SMS hoạt động. Khi chưa cấu hình hoặc gửi OTP thất bại, hệ thống từ chối luồng này.
+- Khi chạy development hoặc đặt `DEMO_MODE=true`, màn hình QR hiển thị mã OTP mô phỏng để nhập và xác nhận thanh toán. Khi `NODE_ENV=production` mà không có `DEMO_MODE=true`, backend từ chối mô phỏng.
+- Đặt COD không đăng nhập cần adapter SMS hoạt động, trừ khi đang ở chế độ demo (OTP hiện trên màn hình). Khi chưa cấu hình hoặc gửi OTP thất bại, hệ thống từ chối luồng này.
 
 ## Build và kiểm tra
 

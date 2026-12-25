@@ -5,12 +5,13 @@ import { Router, NavigationEnd } from '@angular/router';
 import { Subject, Subscription, of } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, catchError, filter } from 'rxjs/operators';
 import { ProductService } from '../../../core/services/product.service';
+import { CdnImagePipe } from '../../pipes/cdn-image.pipe';
 
 @Component({
   selector: 'app-pill-search',
   standalone: true,
   host: { class: 'block w-full max-w-3xl mx-auto relative z-30' },
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, CdnImagePipe],
   styles: [`
     .floating-search { padding: 0; }
     .floating-search form {
@@ -93,7 +94,7 @@ import { ProductService } from '../../../core/services/product.service';
               class="flex items-center gap-3 p-2 rounded-xl hover:bg-[#FFF5E1] transition-all cursor-pointer group"
             >
               <img 
-                [src]="prod.images?.[0] || 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=200'" 
+                [src]="(prod.images?.[0] | cdnImage:320) || 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=200'" 
                 [alt]="prod.name"
                 class="w-12 h-12 rounded-lg object-cover border border-[#EBD3AE] flex-shrink-0 group-hover:scale-105 transition-transform"
               />

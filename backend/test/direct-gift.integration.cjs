@@ -100,7 +100,10 @@ async function request(method, route, token, body, expected = 200) {
     await request('POST',`/orders/admin/${order._id}/items/${order.items[0]._id}/pick`,one.accessToken,{},201);
     await request('POST',`/orders/admin/${order._id}/package`,one.accessToken,{},201);
     await request('POST',`/orders/admin/${order._id}/dispatch`,one.accessToken,{},400);
-    const paid=await request('POST',`/orders/${order.orderCode}/demo-payment`,one.accessToken,{},201);
+    const otp=await request('POST',`/orders/${order.orderCode}/demo-payment/otp`,one.accessToken,{},201);
+    await request('POST',`/orders/${order.orderCode}/demo-payment`,one.accessToken,{code:otp.demoCode==='000000'?'000001':'000000'},400);
+    const paid=await request('POST',`/orders/${order.orderCode}/demo-payment`,one.accessToken,{code:otp.demoCode},201);
+    assert.equal(paid.demoPaymentOtp,undefined);
     assert.equal(paid.paymentStatus,'PAID_FULL'); assert.equal(paid.fulfillmentStatus,'PACKAGED');
     const dispatched=await request('POST',`/orders/admin/${order._id}/dispatch`,one.accessToken,{},201); assert.equal(dispatched.orderStatus,'IN_TRANSIT');
   });

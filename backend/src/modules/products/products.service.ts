@@ -278,7 +278,8 @@ export class ProductsService {
   async findBySlug(slug: string) {
     const product = await this.productModel
       .findOne({ slug, status: 'ACTIVE' })
-      .populate('category', 'name slug emoji icon')
+      // The page only shows the category name/link; its icon can be a large data URL.
+      .populate('category', 'name slug icon')
       .exec();
 
     if (!product) {
@@ -304,7 +305,7 @@ export class ProductsService {
   }
 
   async findById(id: string) {
-    const product = await this.productModel.findById(id).populate('category').exec();
+    const product = await this.productModel.findById(id).populate('category', 'name slug icon').exec();
     if (!product) {
       throw new NotFoundException(`Không tìm thấy sản phẩm ID: ${id}`);
     }

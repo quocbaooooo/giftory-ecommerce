@@ -264,15 +264,26 @@ export class OrdersController {
     return this.ordersService.getOrderByCode(orderCode, userId, phone);
   }
 
-  @Post(':orderCode/demo-payment')
+  @Post(':orderCode/demo-payment/otp')
   @UseGuards(OptionalJwtAuthGuard)
-  @ApiOperation({ summary: 'Mô phỏng xác nhận thanh toán cho đồ án ở môi trường phát triển' })
-  async demoPayment(
+  @ApiOperation({ summary: 'Tạo và trả về mã OTP thanh toán mô phỏng cho đồ án' })
+  async demoPaymentOtp(
     @Param('orderCode') orderCode: string,
     @Body() body: { phone?: string },
     @CurrentUser('sub') userId?: string
   ) {
-    return this.ordersService.processDemoPayment(orderCode, userId, body?.phone);
+    return this.ordersService.sendDemoPaymentOtp(orderCode, userId, body?.phone);
+  }
+
+  @Post(':orderCode/demo-payment')
+  @UseGuards(OptionalJwtAuthGuard)
+  @ApiOperation({ summary: 'Xác nhận thanh toán mô phỏng bằng OTP' })
+  async demoPayment(
+    @Param('orderCode') orderCode: string,
+    @Body() body: { code?: string; phone?: string },
+    @CurrentUser('sub') userId?: string
+  ) {
+    return this.ordersService.processDemoPayment(orderCode, body?.code, userId, body?.phone);
   }
 
   @Patch(':id/cancel')

@@ -7,11 +7,12 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
 import { ProductService } from '../../core/services/product.service';
 import { AiChatbotService } from '../../core/services/ai-chatbot.service';
 import { Product, Category } from '../../core/models';
+import { CdnImagePipe } from '../../shared/pipes/cdn-image.pipe';
 
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, ProductCardComponent],
+  imports: [CommonModule, RouterModule, FormsModule, ProductCardComponent, CdnImagePipe],
   template: `
     <div class="max-w-7xl mx-auto px-4 md:px-8 py-6">
       <!-- Breadcrumb & Header -->
@@ -66,7 +67,7 @@ import { Product, Category } from '../../core/models';
         >
           <span aria-hidden="true" class="category-icon w-5 h-5 shrink-0 inline-flex items-center justify-center origin-center transition-transform duration-200 ease-out group-hover:scale-[1.35] group-focus-visible:scale-[1.35] motion-reduce:transition-none">
             @if (isCategoryIconImage(allCategoriesIcon())) {
-              <img [src]="allCategoriesIcon()" alt="" class="w-full h-full object-contain" />
+              <img [src]="allCategoriesIcon() | cdnImage:96" alt="" class="w-full h-full object-contain" />
             } @else {
               {{ allCategoriesIcon() }}
             }
@@ -81,7 +82,7 @@ import { Product, Category } from '../../core/models';
           >
             <span aria-hidden="true" class="category-icon w-5 h-5 shrink-0 inline-flex items-center justify-center origin-center transition-transform duration-200 ease-out group-hover:scale-[1.35] group-focus-visible:scale-[1.35] motion-reduce:transition-none">
               @if (cat.emoji && (cat.emoji.startsWith('http') || cat.emoji.startsWith('/') || cat.emoji.startsWith('data:') || cat.emoji.length > 10)) {
-                <img [src]="cat.emoji" alt="" class="w-full h-full object-contain rounded-xs" />
+                <img [src]="cat.emoji | cdnImage:96" loading="lazy" decoding="async" alt="" class="w-full h-full object-contain rounded-xs" />
               } @else {
                 {{ cat.emoji || '✨' }}
               }

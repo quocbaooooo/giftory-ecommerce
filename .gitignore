@@ -34,3 +34,6 @@ Thumbs.db
 
 # Isolated integration-test databases (normally removed by the runner)
 backend/.giftory-care-tests-*/
+
+# Local backups written by backend/scripts/migrate-category-icons.cjs
+.category-icons-backup-*.json

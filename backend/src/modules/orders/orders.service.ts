@@ -29,6 +29,14 @@ import {
   OrderItemStatus
 } from '../../common/enums/role.enum';
 
+/** Demo OTPs are returned to the browser. Production needs an explicit DEMO_MODE=true. */
+function demoModeEnabled(): boolean {
+  return process.env.NODE_ENV !== 'production' || process.env.DEMO_MODE === 'true';
+}
+function paymentSimulationEnabled(): boolean {
+  return demoModeEnabled() && process.env.ENABLE_PAYMENT_SIMULATION !== 'false';
+}
+
 @Injectable()
 export class OrdersService {
   constructor(
@@ -68,7 +76,7 @@ export class OrdersService {
       return this.resendGuestCodOtp({ challengeId: existing.challengeId, phone, sessionId: dto.sessionId }, userId);
     }
     const code = randomInt(0, 1_000_000).toString().padStart(6, '0');
-    const demoMode = process.env.NODE_ENV !== 'production';
+    const demoMode = demoModeEnabled();
     if (!demoMode) await this.deliverGuestCodOtp(phone, code);
     const challenge = await this.guestCodOtpModel.create({
       challengeId: randomUUID(), phone, sessionId: dto.sessionId,
@@ -86,7 +94,7 @@ export class OrdersService {
       throw new BadRequestException('Không thể gửi thêm mã OTP. Vui lòng bắt đầu lại quy trình đặt hàng.');
     }
     const code = randomInt(0, 1_000_000).toString().padStart(6, '0');
-    const demoMode = process.env.NODE_ENV !== 'production';
+    const demoMode = demoModeEnabled();
     if (!demoMode) await this.deliverGuestCodOtp(phone, code);
     await this.guestCodOtpModel.updateOne(
       { _id: challenge._id, status: 'PENDING', attemptsUsed: challenge.attemptsUsed, sendCount: challenge.sendCount },
@@ -422,16 +430,35 @@ export class OrdersService {
     return order;
   }
 
-  async processDemoPayment(orderCode: string, userId?: string, phone?: string) {
-    if (process.env.NODE_ENV === 'production' || process.env.ENABLE_PAYMENT_SIMULATION === 'false') {
-      throw new BadRequestException('Thanh toán mô phỏng không khả dụng trong môi trường này');
-    }
+  /** Issues a payment OTP and returns it on screen; tells the client when simulation is off. */
+  async sendDemoPaymentOtp(orderCode: string, userId?: string, phone?: string) {
+    if (!paymentSimulationEnabled()) return { enabled: false };
     const order = await this.getOrderByCode(orderCode, userId, phone);
+    this.assertDemoPayable(order);
+    if (order.paymentStatus !== PaymentStatus.UNPAID) return { enabled: true, paid: true };
+    const code = randomInt(0, 1_000_000).toString().padStart(6, '0');
+    await this.orderModel.updateOne(
+      { _id: order._id, paymentStatus: PaymentStatus.UNPAID },
+      { $set: { demoPaymentOtp: { codeHash: this.guestCodOtpHash(`${order.orderCode}:${code}`), expiresAt: new Date(Date.now() + 5 * 60_000) } } },
+    ).exec();
+    return { enabled: true, paid: false, demoCode: code, expiresInSeconds: 300 };
+  }
+
+  private assertDemoPayable(order: OrderDocument): void {
     if (order.refundPending || [OrderStatus.CANCELLED, OrderStatus.DELIVERED, OrderStatus.RETURNED_BP06].includes(order.orderStatus) || order.paymentStatus === PaymentStatus.REFUNDED) {
       throw new BadRequestException('Đơn không thể tiếp nhận thanh toán');
     }
     if (order.pricing.depositAmount <= 0) throw new BadRequestException('Đơn COD không yêu cầu thanh toán trước');
+  }
+
+  async processDemoPayment(orderCode: string, code: string, userId?: string, phone?: string) {
+    if (!paymentSimulationEnabled()) {
+      throw new BadRequestException('Thanh toán mô phỏng không khả dụng trong môi trường này');
+    }
+    const order = await this.getOrderByCode(orderCode, userId, phone);
+    this.assertDemoPayable(order);
     if (order.paymentStatus !== PaymentStatus.UNPAID) return order;
+    if (typeof code !== 'string' || !/^\d{6}$/.test(code)) throw new BadRequestException('Vui lòng nhập mã OTP gồm 6 chữ số');
 
     const isFull = order.pricing.depositAmount >= order.pricing.totalAmount;
     const paymentEvent = {
@@ -440,10 +467,15 @@ export class OrdersService {
       timestamp: new Date(),
       completed: true,
     };
-    // Conditional update makes retries safe, including simultaneous requests.
+    // Conditional update checks the OTP and makes simultaneous requests safe.
     const updated = await this.orderModel.findOneAndUpdate(
-      { _id: order._id, paymentStatus: PaymentStatus.UNPAID, orderStatus: order.orderStatus, refundPending: { $ne: true } },
       {
+        _id: order._id, paymentStatus: PaymentStatus.UNPAID, orderStatus: order.orderStatus, refundPending: { $ne: true },
+        'demoPaymentOtp.codeHash': this.guestCodOtpHash(`${order.orderCode}:${code}`),
+        'demoPaymentOtp.expiresAt': { $gt: new Date() },
+      },
+      {
+        $unset: { demoPaymentOtp: 1 },
         $set: {
           paymentStatus: isFull ? PaymentStatus.PAID_FULL : PaymentStatus.PARTIALLY_PAID_DEPOSIT_50,
         },
@@ -451,7 +483,10 @@ export class OrdersService {
       },
       { new: true },
     ).exec();
-    return updated || this.getOrderByCode(orderCode, userId, phone);
+    if (updated) return updated;
+    const latest = await this.getOrderByCode(orderCode, userId, phone);
+    if (latest.paymentStatus === PaymentStatus.UNPAID) throw new BadRequestException('Mã OTP không đúng hoặc đã hết hạn');
+    return latest;
   }
 
   async giftRecipientOrder(orderCode: string, token: string) {
@@ -507,7 +542,7 @@ export class OrdersService {
     return this.care.createRecipientGiftCase(order, body);
   }
   async settleGiftBalance(orderCode: string, userId?: string, phone?: string) {
-    if (process.env.NODE_ENV === 'production' || process.env.ENABLE_PAYMENT_SIMULATION === 'false') throw new BadRequestException('Thanh toán mô phỏng không khả dụng');
+    if (!paymentSimulationEnabled()) throw new BadRequestException('Thanh toán mô phỏng không khả dụng');
     const order = await this.getOrderByCode(orderCode, userId, phone);
     if (!order.gift?.enabled || order.paymentStatus !== PaymentStatus.PARTIALLY_PAID_DEPOSIT_50 || order.refundPending || [OrderStatus.CANCELLED, OrderStatus.DELIVERED, OrderStatus.RETURNED_BP06].includes(order.orderStatus)) throw new BadRequestException('Đơn không cần hoặc không thể thanh toán bổ sung');
     const updated = await this.orderModel.findOneAndUpdate({ _id: order._id, paymentStatus: PaymentStatus.PARTIALLY_PAID_DEPOSIT_50, orderStatus: order.orderStatus, refundPending: { $ne: true } }, {

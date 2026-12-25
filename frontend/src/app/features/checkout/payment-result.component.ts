@@ -4,7 +4,6 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { OrderService } from '../../core/services/order.service';
 import { Order } from '../../core/models';
-import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-payment-result',
@@ -17,7 +16,7 @@ import { environment } from '../../../environments/environment';
       } @else if (paid()) {
         <span class="material-symbols-outlined text-6xl text-emerald-600" aria-hidden="true">check_circle</span>
         <h1 class="text-2xl font-bold text-slate-900">Thanh toán thành công</h1>
-        @if (demoPayment) {
+        @if (demoPayment()) {
           <p class="text-xs font-semibold text-amber-800 bg-amber-50 rounded-xl p-3">Kết quả mô phỏng cho đồ án • Không có giao dịch ngân hàng thực</p>
         }
         <p class="text-slate-600">{{ order()?.paymentStatus === 'PARTIALLY_PAID_DEPOSIT_50' ? (order()?.gift?.enabled ? 'Đã ghi nhận tiền cọc. Người đặt cần thanh toán đủ trước khi bàn giao quà; không thu COD từ người nhận.' : 'Đã ghi nhận khoản cọc cho sản phẩm Custom. Phần còn lại thanh toán khi nhận hàng.') : 'Đã ghi nhận thanh toán 100% cho đơn hàng.' }}</p>
@@ -40,7 +39,6 @@ export class PaymentResultComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly orders = inject(OrderService);
   private readonly destroyRef = inject(DestroyRef);
-  readonly demoPayment = !environment.production;
   readonly order = signal<Order | null>(null);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -50,6 +48,10 @@ export class PaymentResultComponent implements OnInit {
 
   paid(): boolean {
     return ['PAID_FULL', 'PARTIALLY_PAID_DEPOSIT_50'].includes(this.order()?.paymentStatus || '');
+  }
+
+  demoPayment(): boolean {
+    return !!this.order()?.timeline?.some(event => event.title?.includes('mô phỏng'));
   }
 
   loadResult(): void {
